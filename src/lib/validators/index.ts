@@ -3,10 +3,13 @@ import { AnySchema, ValidationError } from "yup";
 import { ApiBuilders } from "../../api/builders";
 import { HttpStatusCodes } from "../../typings/enums/http-codes";
 
-function validator(schema: AnySchema) {
+// Express 5 makes req.query read-only, so a validated query string lands on res.locals.query instead.
+function validator(schema: AnySchema, source: "body" | "query" = "body") {
   return async function (req: Request, res: Response, next: NextFunction) {
     try {
-      req.body = await schema.validate(req.body ?? {}, { abortEarly: false, stripUnknown: true });
+      const value = await schema.validate(req[source] ?? {}, { abortEarly: false, stripUnknown: true });
+      if (source === "body") req.body = value;
+      else res.locals.query = value;
       next();
     } catch (e) {
       return ApiBuilders.buildResponse(res, {
@@ -19,4 +22,8 @@ function validator(schema: AnySchema) {
   };
 }
 
-export { validator };
+function hasAnyField(body?: object) {
+  return Object.values(body ?? {}).some(value => value !== undefined);
+}
+
+export { validator, hasAnyField };

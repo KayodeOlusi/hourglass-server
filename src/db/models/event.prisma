@@ -1,0 +1,32 @@
+enum LinkPlatform {
+  zoom
+  meet
+  teams
+  webex
+  other
+}
+
+// One row per event, recurring or not. Occurrences are never stored: the RRULE is expanded at query time.
+model Event {
+  id               String        @id @default(uuid(7)) @db.Uuid
+  userId           String        @map("user_id") @db.Uuid
+  title            String
+  description      String?
+  eventLink        String?       @map("event_link")
+  linkPlatform     LinkPlatform? @map("link_platform") // worked out from event_link, so the app knows which app to deep-link
+  startTime        DateTime      @map("start_time") @db.Timestamptz(3) // first occurrence; repeats keep its wall-clock time in `timezone`
+  durationMinutes  Int           @map("duration_minutes")
+  timezone         String // IANA name the event was created in
+  recurrenceRule   String?       @map("recurrence_rule") // RFC 5545 RRULE without DTSTART, e.g. FREQ=WEEKLY;BYDAY=MO
+  lastOccurrenceAt DateTime?     @map("last_occurrence_at") @db.Timestamptz(3) // start of the final occurrence; null = repeats forever
+  reminderMinutes  Int?          @map("reminder_minutes") // null = "Remind me" off
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt        DateTime?     @map("deleted_at") @db.Timestamptz(3)
+
+  user  User   @relation(fields: [userId], references: [id], onDelete: Restrict)
+  notes Note[]
+
+  @@index([userId, startTime])
+  @@map("events")
+}

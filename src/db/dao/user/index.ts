@@ -22,6 +22,8 @@ const User = {
       prisma.session.updateMany({ where: { userId: id, revokedAt: null }, data: { revokedAt: now } }),
       prisma.userDevice.updateMany({ where: { userId: id, deletedAt: null }, data: { deletedAt: now, pushEnabled: false } }),
       prisma.authIdentity.updateMany({ where: { userId: id, deletedAt: null }, data: { deletedAt: now } }),
+      prisma.note.updateMany({ where: { userId: id, deletedAt: null }, data: { deletedAt: now } }),
+      prisma.event.updateMany({ where: { userId: id, deletedAt: null }, data: { deletedAt: now } }),
       prisma.user.update({ where: { id }, data: { status: "DELETED", deletedAt: now } }),
     ]);
   },

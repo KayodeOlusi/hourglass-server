@@ -1,4 +1,11 @@
 import * as yup from "yup";
+import { recurrenceActions } from "../pkg/recurrence";
+
+// yup's own uuid() only accepts versions 1-5, and our ids are v7.
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// An offset is required: "2026-06-29T14:00" alone would be read in the server's zone, not the user's.
+const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 function isTimeZone(value?: string) {
   if (!value) return true;
@@ -19,6 +26,7 @@ function isLocale(value?: string) {
   }
 }
 
+// Field rules shared by more than one schema.
 const fields = {
   timezone: () =>
     yup
@@ -36,6 +44,43 @@ const fields = {
       .trim()
       .max(35)
       .test("locale", "${path} must be a locale, e.g. en or en-NG", isLocale),
+  // Blank strings become null, so the app can clear a field by sending "" or null.
+  optionalText: (max: number) =>
+    yup
+      .string()
+      .trim()
+      .max(max)
+      .transform(value => (value === "" ? null : value))
+      .nullable()
+      .optional(),
+  uuid: () => yup.string().trim().matches(UUID, "${path} must be a UUID"),
+  // Kept as a string (converted in the service) so the offset check happens on what the client sent.
+  instant: () =>
+    yup
+      .string()
+      .trim()
+      .matches(INSTANT, "${path} must be an ISO date-time with an offset, e.g. 2026-06-29T14:00:00Z")
+      .test("instant", "${path} is not a real date", value => !value || !isNaN(Date.parse(value))),
+  date: () =>
+    yup
+      .string()
+      .trim()
+      .matches(DATE, "${path} must be a date like 2026-06-29")
+      .test(
+        "date",
+        "${path} is not a real date",
+        value => !value || new Date(`${value}T00:00:00Z`).toISOString().startsWith(value),
+      ),
+  recurrenceRule: () =>
+    yup
+      .string()
+      .trim()
+      .max(500)
+      .transform(value => (value === "" ? null : value))
+      .test("rrule", function (value) {
+        const error = value ? recurrenceActions.validateRule(value) : null;
+        return error ? this.createError({ message: error }) : true;
+      }),
 };
 
 export { fields };

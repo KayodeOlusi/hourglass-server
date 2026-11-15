@@ -37,6 +37,21 @@ const userController = {
     }
   },
 
+  async getStats(req: Request, res: Response) {
+    try {
+      const stats = await services.UserService.getStats(res.locals.user.id);
+
+      return ApiBuilders.buildResponse(res, {
+        status: true,
+        code: HttpStatusCodes.SUCCESSFUL_REQUEST,
+        message: "Stats fetched successfully",
+        data: { events: stats.events, this_week: stats.thisWeek, notes: stats.notes },
+      });
+    } catch (e) {
+      return handleError(e, res);
+    }
+  },
+
   async getSettings(req: Request, res: Response) {
     try {
       const settings = await services.UserService.getSettings(res.locals.user.id);

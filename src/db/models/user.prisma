@@ -22,6 +22,8 @@ model User {
   devices        UserDevice[]
   sessions       Session[]
   settings       UserSettings?
+  events         Event[]
+  notes          Note[]
 
   @@index([status, lastActiveAt])
   @@map("users")

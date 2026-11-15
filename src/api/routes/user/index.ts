@@ -14,6 +14,7 @@ function createUserRoute() {
     userController.updateProfile,
   );
   router.delete("/me", [isAuthenticated], userController.deleteAccount);
+  router.get("/me/stats", [isAuthenticated], userController.getStats);
   router.get("/me/settings", [isAuthenticated], userController.getSettings);
   router.patch(
     "/me/settings",

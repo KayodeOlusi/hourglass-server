@@ -1,20 +1,9 @@
 import * as yup from "yup";
 import { Theme, TimezoneBehavior } from "@prisma/client";
 import { fields } from "../fields";
+import { hasAnyField } from "../index";
 
-function hasAnyField(body?: object) {
-  return Object.values(body ?? {}).some(value => value !== undefined);
-}
-
-function optionalText(max: number) {
-  return yup
-    .string()
-    .trim()
-    .max(max)
-    .transform(value => (value === "" ? null : value))
-    .nullable()
-    .optional();
-}
+const { optionalText } = fields;
 
 const UserValidatorSchema = {
   UpdateProfile: yup

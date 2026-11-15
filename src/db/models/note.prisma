@@ -1,0 +1,25 @@
+enum NoteSource {
+  manual
+  ai_summary
+}
+
+// Notes belong to one occurrence of an event: (event_id, occurrence_date). Several notes per occurrence are allowed.
+model Note {
+  id             String     @id @default(uuid(7)) @db.Uuid
+  userId         String     @map("user_id") @db.Uuid
+  eventId        String     @map("event_id") @db.Uuid
+  occurrenceDate DateTime   @map("occurrence_date") @db.Date // the occurrence's date in the event's timezone
+  title          String?
+  content        String     @default("") // Markdown
+  source         NoteSource @default(manual)
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt      DateTime?  @map("deleted_at") @db.Timestamptz(3)
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Restrict)
+  event Event @relation(fields: [eventId], references: [id], onDelete: Restrict)
+
+  @@index([eventId, occurrenceDate])
+  @@index([userId, updatedAt(sort: Desc)])
+  @@map("notes")
+}
