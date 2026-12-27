@@ -68,11 +68,17 @@ function weekBounds(now: Date, timeZone: string) {
   };
 }
 
+// A "YYYY-MM-DD" date as Prisma reads and writes a DATE column: UTC midnight.
+function fromDateString(date: string) {
+  return new Date(`${date}T00:00:00.000Z`);
+}
+
 const timeActions = {
   DAY_MS,
   toFloating,
   fromFloating,
   toDateString,
+  fromDateString,
   weekBounds,
 };
 

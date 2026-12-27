@@ -7,6 +7,22 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+// Postgres text columns can't hold a NUL byte, so a value with one would fail its write on every retry.
+function text() {
+  return yup
+    .string()
+    .transform(value =>
+      typeof value === "string" ? value.replace(/\0/g, "") : value,
+    );
+}
+
+// A test that throws escapes yup as a non-ValidationError, so out-of-range values must return false.
+function isRealDate(value?: string) {
+  if (!value) return true;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !isNaN(date.getTime()) && date.toISOString().startsWith(value);
+}
+
 function isTimeZone(value?: string) {
   if (!value) return true;
   try {
@@ -44,10 +60,10 @@ const fields = {
       .trim()
       .max(35)
       .test("locale", "${path} must be a locale, e.g. en or en-NG", isLocale),
+  text,
   // Blank strings become null, so the app can clear a field by sending "" or null.
   optionalText: (max: number) =>
-    yup
-      .string()
+    text()
       .trim()
       .max(max)
       .transform(value => (value === "" ? null : value))
@@ -66,11 +82,7 @@ const fields = {
       .string()
       .trim()
       .matches(DATE, "${path} must be a date like 2026-06-29")
-      .test(
-        "date",
-        "${path} is not a real date",
-        value => !value || new Date(`${value}T00:00:00Z`).toISOString().startsWith(value),
-      ),
+      .test("date", "${path} is not a real date", isRealDate),
   recurrenceRule: () =>
     yup
       .string()

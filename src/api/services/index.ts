@@ -5,6 +5,7 @@ import { HealthService } from "./health";
 import { EventService } from "./event";
 import { NoteService } from "./note";
 import { SyncService } from "./sync";
+import { SummaryService } from "./summary";
 
 const services = {
   UserService,
@@ -14,6 +15,7 @@ const services = {
   EventService,
   NoteService,
   SyncService,
+  SummaryService,
 };
 
 export { services };

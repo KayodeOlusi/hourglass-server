@@ -5,6 +5,8 @@ import { createUserRoute } from "./user";
 import { createEventRoute } from "./event";
 import { createNoteRoute } from "./note";
 import { createSyncRoute } from "./sync";
+import { createSummaryRoute } from "./summary";
+import { createQueueDashboardRoute } from "./queues";
 
 function baseRoutes(route: string = "") {
   return "/api" + route;
@@ -18,6 +20,12 @@ function buildAppRoutes(app: Express) {
   app.use(baseRoutes("/events"), createEventRoute());
   app.use(baseRoutes("/notes"), createNoteRoute());
   app.use(baseRoutes("/sync"), createSyncRoute());
+  app.use(baseRoutes("/summaries"), createSummaryRoute());
+
+  // No auth, and it can retry or delete jobs, so it's never mounted outside development.
+  if (process.env.NODE_ENV === "development") {
+    app.use("/admin/queues", createQueueDashboardRoute("/admin/queues"));
+  }
 }
 
 export { buildAppRoutes };

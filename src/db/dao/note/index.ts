@@ -7,6 +7,7 @@ import {
   isUuid,
   SyncPosition,
   syncOrder,
+  Db,
 } from "../helpers";
 
 // The event's title rides along on every note: the notes list shows it as a tag.
@@ -55,8 +56,8 @@ const Notes = {
   async countByUserId(userId: string) {
     return await prisma.note.count({ where: { userId, deletedAt: null } });
   },
-  async create(data: Prisma.NoteUncheckedCreateInput) {
-    return await prisma.note.create({ data, include: withEvent });
+  async create(data: Prisma.NoteUncheckedCreateInput, db: Db = prisma) {
+    return await db.note.create({ data, include: withEvent });
   },
   async update(id: string, data: Prisma.NoteUpdateInput) {
     return await prisma.note.update({ where: { id }, data, include: withEvent });

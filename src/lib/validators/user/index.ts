@@ -23,7 +23,7 @@ const UserValidatorSchema = {
       timezone_behavior: yup.string().oneOf(Object.values(TimezoneBehavior)).optional(),
       critical_reminders_enabled: yup.boolean().optional(),
       theme: yup.string().oneOf(Object.values(Theme)).optional(),
-      notification_sound: yup.string().trim().min(1).max(100).optional(),
+      notification_sound: fields.text().trim().min(1).max(100).optional(),
     })
     .test("not-empty", "Provide at least one field to update", hasAnyField),
 };

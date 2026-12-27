@@ -15,9 +15,6 @@ import { services } from "../index";
 
 const DEFAULT_PAGE_SIZE = 20;
 
-function toDateColumn(date: string) {
-  return new Date(`${date}T00:00:00.000Z`);
-}
 
 async function findOwnNote(userId: string, id: string) {
   const note = await dao.Notes.findById(id);
@@ -47,7 +44,7 @@ const NoteService = {
       id: body.id,
       userId,
       eventId: event.id,
-      occurrenceDate: toDateColumn(body.occurrence_date),
+      occurrenceDate: lib.time.fromDateString(body.occurrence_date),
       title: body.title,
       content: body.content,
     }).catch(error => {
@@ -76,7 +73,7 @@ const NoteService = {
     const rows = await dao.Notes.findByUserId(userId, {
       eventId: query.event_id,
       occurrenceDate: query.occurrence_date
-        ? toDateColumn(query.occurrence_date)
+        ? lib.time.fromDateString(query.occurrence_date)
         : undefined,
       cursor: query.cursor,
       limit,

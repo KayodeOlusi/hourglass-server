@@ -4,6 +4,7 @@ import { healthController } from "./health";
 import { eventController } from "./event";
 import { noteController } from "./note";
 import { syncController } from "./sync";
+import { summaryController } from "./summary";
 
 const controllers = {
   user: userController,
@@ -12,6 +13,7 @@ const controllers = {
   event: eventController,
   note: noteController,
   sync: syncController,
+  summary: summaryController,
 };
 
 export { controllers };

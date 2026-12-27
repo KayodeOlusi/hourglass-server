@@ -11,12 +11,12 @@ const NoteValidatorSchema = {
     event_id: fields.uuid().required(),
     occurrence_date: fields.date().required(),
     title: fields.optionalText(200),
-    content: yup.string().max(MAX_CONTENT).default(""),
+    content: fields.text().max(MAX_CONTENT).default(""),
   }),
   Update: yup
     .object({
       title: fields.optionalText(200),
-      content: yup.string().max(MAX_CONTENT).optional(),
+      content: fields.text().max(MAX_CONTENT).optional(),
     })
     .test("not-empty", "Provide at least one field to update", hasAnyField),
   List: yup.object({

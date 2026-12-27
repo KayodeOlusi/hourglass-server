@@ -21,7 +21,8 @@ CMD ["yarn", "dev"]
 
 FROM base AS build
 ENV NODE_ENV=production
-RUN yarn install --frozen-lockfile
+# NODE_ENV=production alone makes yarn skip devDependencies, and the build needs typescript and prisma.
+RUN yarn install --frozen-lockfile --production=false
 COPY . .
 RUN yarn build
 

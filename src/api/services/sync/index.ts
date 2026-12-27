@@ -1,5 +1,6 @@
 import { Event, UserSettings } from "@prisma/client";
 import { ValidationError } from "yup";
+import { lib } from "../../../lib";
 import { dao } from "../../../db/dao";
 import { isUuid, SyncPosition } from "../../../db/dao/helpers";
 import { NoteWithEvent } from "../../../db/dao/note";
@@ -19,7 +20,7 @@ type Cursor = { events: SyncPosition | null; notes: SyncPosition | null };
 type ChangeResult = {
   table: string | null;
   id: string | null;
-  status: "applied" | "deleted" | "rejected";
+  status: "applied" | "deleted" | "rejected" | "failed";
   code?: number;
   error?: string;
   event?: Event;
@@ -129,7 +130,18 @@ async function applyChange(
     if (error instanceof Error && typeof code === "number" && code < 500) {
       return { ...base, status: "rejected", code, error: error.message };
     }
-    throw error;
+
+    const detail =
+      error instanceof Error ? (error.stack ?? error.message) : String(error);
+    lib.logger.error(
+      `Sync change failed (user ${userId}, ${base.table ?? "?"} ${base.id ?? "?"})\n${detail}`,
+    );
+    return {
+      ...base,
+      status: "failed",
+      code: code === 503 ? 503 : 500,
+      error: "Couldn't apply this change. Retry it on the next sync",
+    };
   }
 }
 

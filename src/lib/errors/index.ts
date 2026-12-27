@@ -83,6 +83,16 @@ class ForbiddenException extends Error implements ErrorCode {
   }
 }
 
+class TooManyRequestsException extends Error implements ErrorCode {
+  code: number;
+
+  constructor(message: string) {
+    super(message);
+    this.name = "TooManyRequestsException";
+    this.code = HttpStatusCodes.TOO_MANY_REQUESTS;
+  }
+}
+
 class ServiceUnavailableException extends Error implements ErrorCode {
   code: number;
 
@@ -103,4 +113,5 @@ export {
   UnauthorizedException,
   ForbiddenException,
   ServiceUnavailableException,
+  TooManyRequestsException,
 };

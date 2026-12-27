@@ -5,6 +5,7 @@ import { prisma } from "./src/db/prisma/client";
 import { DbBootstrap } from "./src/db/bootstrap";
 import { redis, testRedisConnection } from "./src/lib/pkg/redis";
 import { NotificationWorker } from "./src/utils/workers/notification.worker";
+import { SummaryWorker } from "./src/utils/workers/summary.worker";
 
 const server = http.createServer(app);
 const PORT = process.env.PORT ?? 4000;
@@ -26,6 +27,7 @@ DbBootstrap()
   .then(async function () {
     await testRedisConnection(redis);
     NotificationWorker.listen();
+    SummaryWorker.listen();
     server.listen(PORT, () => {
       lib.logger.info(`Server is running on port ${PORT}`);
     });

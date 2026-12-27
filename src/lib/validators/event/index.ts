@@ -4,7 +4,7 @@ import { hasAnyField } from "../index";
 
 // Fields a client may set on create or update. Omitted ones fall back to the user's settings on create.
 const eventFields = {
-  title: yup.string().trim().min(1).max(200),
+  title: fields.text().trim().min(1).max(200),
   description: fields.optionalText(5000),
   event_link: yup
     .string()

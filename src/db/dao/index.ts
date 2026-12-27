@@ -7,6 +7,7 @@ import { Sessions } from "./session";
 import { UserSettings } from "./user-settings";
 import { Events } from "./event";
 import { Notes } from "./note";
+import { Summaries } from "./summary";
 
 const dao = {
   User,
@@ -16,6 +17,7 @@ const dao = {
   UserSettings,
   Events,
   Notes,
+  Summaries,
   async ping() {
     await prisma.$queryRaw`SELECT 1`;
   },
